@@ -1,40 +1,59 @@
-# 📋 Anamnese Digital - Sistema para Personal Trainers
+# Anamnese Digital
 
-![Laravel](https://img.shields.io/badge/Laravel-10.x-FF2D20?style=for-the-badge&logo=laravel)
-![PHP](https://img.shields.io/badge/PHP-8.1-777BB4?style=for-the-badge&logo=php)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-5.1-7952B3?style=for-the-badge&logo=bootstrap)
+A 10-step intake form ("anamnese") for personal trainers. New students fill it in on their phone, progress is saved as they go, and the answers can be pushed to the trainer's own tools through a webhook.
 
-Sistema completo de anamnese digital em formato wizard, desenvolvido para personal trainers coletarem informações dos alunos de forma intuitiva e eficiente.
+![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=flat&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-777BB4?style=flat&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=flat&logo=bootstrap&logoColor=white)
 
-## ✨ Funcionalidades
+## The problem
 
-### 📱 Interface do Usuário
-- **Wizard de 10 passos** - Navegação intuitiva passo a passo
-- **Temas Claro/Escuro** - Toggle com persistência da preferência
-- **Acessibilidade 50+** - 3 tamanhos de fonte (A-, A, A+)
-- **Design Responsivo** - Funciona perfeitamente em mobile
-- **Animações Suaves** - Transições e feedbacks visuais
+Trainers usually collect health history on paper or long generic forms. Students give up halfway, answers get lost, and the data never reaches the trainer's spreadsheet or CRM.
 
-### 💾 Persistência de Dados
-- **Auto-save** - A cada 30 segundos e ao mudar de passo
-- **MySQL** - Armazenamento seguro no banco de dados
-- **Histórico** - Todas as avaliações são mantidas
-- **Exportação JSON** - Dados prontos para integração
+## What it does
 
-### 🔌 Integrações
-- **Webhook Configurável** - Envia JSON via POST para URL externa
-- **Endpoint de Teste** - Valide a integração antes de usar
-- **Formato Padrão** - Dados estruturados para fácil consumo
+- **Step-by-step wizard** (10 steps) that works well on a phone
+- **Auto-save** every 30 seconds and on each step change, plus a resume route (`/anamnese/resume/{session}`) to pick up an unfinished form
+- **History**: every submission is kept, not overwritten
+- **Webhook**: sends the finished form as JSON to any URL (Zapier, Make, n8n, a CRM), with a test endpoint to check the integration first
+- **JSON export** per submission
+- **Accessibility**: light/dark theme and three font sizes, for older students
 
-### 🎨 Design System
-- **Cores Personalizáveis** - Destaques em laranja
-- **Ícones Ilustrativos** - Melhor experiência visual
-- **Cards e Modais** - Interface moderna e limpa
-- **Feedback Visual** - Notificações e indicadores
+## Run it
 
-### Pré-requisitos
-- PHP 8.1 ou superior
-- Composer
-- MySQL 5.7 ou superior
-- Node.js e NPM (opcional)
+Requirements: PHP 8.1+, Composer, MySQL 5.7+ (or SQLite).
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan serve
+```
+
+Open http://localhost:8000.
+
+## Routes
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/` | Wizard |
+| POST | `/anamnese/store` | Save progress or submit |
+| GET | `/anamnese/resume/{sessionId}` | Continue where the student stopped |
+| POST | `/anamnese/test-webhook` | Send a sample payload to the configured URL |
+| GET | `/anamnese/export/{id}` | Download a submission as JSON |
+
+## Tests
+
+```bash
+php artisan test
+```
+
+## Stack
+
+Laravel · PHP 8 · MySQL · Bootstrap 5 · vanilla JavaScript
+
+## License
+
+MIT
